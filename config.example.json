@@ -1,0 +1,5 @@
+{
+  "apiKey": "your-api-key-here",
+  "baseUrl": "https://openrouter.ai/api/v1",
+  "defaultModel": "openai/google/gemini-2.5-flash"
+}

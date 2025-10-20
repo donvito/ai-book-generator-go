@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Book Generator</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Marked.js for markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Left Sidebar: Book History -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>My Books</h2>
+                <button class="btn-create-new" id="createNewBook">
+                    Create New Book
+                </button>
+            </div>
+            <div class="sidebar-actions-bar">
+                <button class="btn-text-only" id="refreshBooks">
+                    🔄 Refresh
+                </button>
+            </div>
+            <div class="sidebar-content" id="booksList">
+                <div class="loading">Loading books...</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <button class="btn-menu sidebar-toggle" id="sidebarToggle">
+                    Menu
+                </button>
+                <h1>AI Book Generator</h1>
+            </header>
+
+            <!-- Generator Form (shown by default) -->
+            <div class="content-area" id="generatorView">
+                <div class="generator-layout-3col">
+                    <!-- Left Column: Create Book Form -->
+                    <div class="generator-form-col">
+                        <div class="card create-book-card">
+                            <div class="loading-bar" id="loadingBar"></div>
+                            <div class="create-book-header">
+                                <div class="header-badge">New Book</div>
+                                <h2>Create Your Book</h2>
+                                <p class="subtitle">Transform any topic into a comprehensive book</p>
+                            </div>
+                            <form id="bookForm">
+                                <div class="form-group">
+                                    <label for="topic">Book Topic *</label>
+                                    <input 
+                                        type="text" 
+                                        id="topic" 
+                                        name="topic" 
+                                        placeholder="e.g., Introduction to Machine Learning"
+                                        required
+                                        autocomplete="off"
+                                    >
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="chapters">Chapters</label>
+                                    <input 
+                                        type="number" 
+                                        id="chapters" 
+                                        name="chapters" 
+                                        min="1" 
+                                        max="50" 
+                                        value="5"
+                                        required
+                                    >
+                                </div>
+
+                                <button type="submit" id="generateBtn" class="btn btn-primary">
+                                    Generate Book
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Middle Column: How It Works -->
+                    <div class="generator-info-col">
+                        <div class="card info-card">
+                            <h3 class="info-title">How It Works</h3>
+                            <div class="features-vertical">
+                                <div class="feature-item">
+                                    <div class="feature-number">1</div>
+                                    <div class="feature-content">
+                                        <h4>Choose Your Topic</h4>
+                                        <p>Enter any topic you want to learn about or explore</p>
+                                    </div>
+                                </div>
+                                <div class="feature-item">
+                                    <div class="feature-number">2</div>
+                                    <div class="feature-content">
+                                        <h4>Set Chapter Count</h4>
+                                        <p>Decide how comprehensive your book should be</p>
+                                    </div>
+                                </div>
+                                <div class="feature-item">
+                                    <div class="feature-number">3</div>
+                                    <div class="feature-content">
+                                        <h4>AI Generates Content</h4>
+                                        <p>AI creates all chapters concurrently for speed</p>
+                                    </div>
+                                </div>
+                                <div class="feature-item">
+                                    <div class="feature-number">4</div>
+                                    <div class="feature-content">
+                                        <h4>Read & Share</h4>
+                                        <p>View your book with beautiful markdown rendering</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Generation Status -->
+                    <div class="generator-status-col">
+                        <div class="card status-card sticky-status" id="statusCard">
+                            <div class="status-header">
+                                <h3 class="status-title">Generation Status</h3>
+                                <div class="status-indicator" id="statusIndicator">
+                                    <span class="status-dot idle"></span>
+                                    <span class="status-text">Idle</span>
+                                </div>
+                            </div>
+                            <div id="statusContent" class="status-content-scroll">
+                                <div class="status-empty">
+                                    <p class="empty-title">Ready to Generate</p>
+                                    <p class="empty-subtitle">Fill out the form and click "Generate Book" to start</p>
+                                    <small>Real-time status updates will appear here</small>
+                                </div>
+                            </div>
+                            <div class="progress-bar" id="progressBar" style="display: none;">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book Viewer (shown when book is selected) -->
+            <div class="content-area" id="bookViewer" style="display: none;">
+                <div class="book-header">
+                    <div class="book-header-actions">
+                        <button class="btn-secondary" id="backToGenerator">
+                            Back to Generator
+                        </button>
+                        <div class="book-actions-right">
+                            <button class="btn-download" id="downloadBook">
+                                Download as ZIP
+                            </button>
+                            <button class="btn-delete" id="deleteBook">
+                                Delete Book
+                            </button>
+                        </div>
+                    </div>
+                    <h2 id="bookTitle">Book Title</h2>
+                    <div class="book-meta">
+                        <span id="bookDate"></span>
+                        <span id="bookChapterCount"></span>
+                    </div>
+                </div>
+
+                <div class="book-content">
+                    <!-- Chapter Navigation -->
+                    <div class="chapter-nav">
+                        <h3>Chapters</h3>
+                        <div id="chaptersList" class="chapters-list">
+                            <div class="loading">Loading chapters...</div>
+                        </div>
+                    </div>
+
+                    <!-- Chapter Content -->
+                    <div class="chapter-viewer">
+                        <div id="chapterContent" class="markdown-content">
+                            <div class="empty-state">
+                                <p>👈 Select a chapter to start reading</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <footer class="app-footer">
+                <div class="footer-content">
+                    Made with <span class="heart">♥</span> by 
+                    <a href="https://donvitocodes.com" target="_blank" rel="noopener noreferrer" class="footer-link">donvitocodes.com</a>
+                    <span class="footer-separator">•</span>
+                    <a href="https://x.com/donvito" target="_blank" rel="noopener noreferrer" class="footer-link">
+                        <span class="footer-icon">𝕏</span> x.com/donvito
+                    </a>
+                    <span class="footer-separator">•</span>
+                    <a href="https://github.com/donvito" target="_blank" rel="noopener noreferrer" class="footer-link">
+                        Support on GitHub
+                    </a>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirmModal" style="display: none;">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Confirm Action</h3>
+            </div>
+            <div class="modal-body">
+                <p class="modal-message" id="modalMessage">Are you sure?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" id="modalCancel">Cancel</button>
+                <button class="btn-modal-confirm" id="modalConfirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
