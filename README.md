@@ -2,6 +2,12 @@
 
 An AI-powered book generator that creates comprehensive books on any topic using Firebase Genkit and OpenRouter API. This tool generates a complete book with multiple chapters, organizing the content into well-structured markdown files.
 
+## Create a book
+![](images/create-book.png)
+
+## Sample book
+![](images/sample-book.png)
+
 ## Prerequisites
 
 - Go 1.25.1 or higher
